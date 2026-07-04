@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SET - Picker, Fishing & Math AI</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .math-font {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    /* Simple custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Wheel Pointer pulse */
+    @keyframes pointerPulse {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(3deg); }
+    }
+    .pointer-animate {
+      animation: pointerPulse 1s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Header & Navigation -->
+  <header class="bg-white border-b border-slate-100 sticky top-0 z-50 shadow-sm backdrop-blur-md bg-white/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <div class="flex items-center gap-2 cursor-pointer" onclick="switchPage('wheel')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+            <span class="font-bold text-xl tracking-tighter">S</span>
+          </div>
+          <div>
+            <span class="font-extrabold text-xl bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">SET</span>
+            <span class="text-[10px] block font-semibold text-slate-400 tracking-wider -mt-1">INTERACTIVE HUB</span>
+          </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-1 bg-slate-100 p-1 rounded-xl">
+          <button onclick="switchPage('wheel')" id="tab-wheel" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-white text-indigo-600 shadow-sm">
+            <i class="fa-solid fa-circle-notch animate-spin-slow"></i>
+            <span class="hidden sm:inline">Picker Wheel</span>
+          </button>
+          
+          <button onclick="switchPage('fishing')" id="tab-fishing" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+            <i class="fa-solid fa-fish"></i>
+            <span class="hidden sm:inline">Fishing Game</span>
+          </button>
+          
+          <button onclick="switchPage('math')" id="tab-math" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50">
+            <i class="fa-solid fa-brain"></i>
+            <span class="hidden sm:inline">Math AI</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Areas -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+
+    <!-- PAGE 1: PICKER WHEEL -->
+    <section id="page-wheel" class="page-section grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <!-- Controls -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-4 lg:col-span-1">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-gear text-violet-500"></i>
+            Wheel Settings
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Manage names displayed on the picker wheel.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="wheel-input" placeholder="Enter a name..." class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/20 focus:border-violet-500 transition-all">
+          <button onclick="addWheelName()" class="px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-1 shadow-md shadow-violet-100">
+            <i class="fa-solid fa-plus"></i> Add
+          </button>
+        </div>
+
+        <div class="flex justify-between items-center text-xs text-slate-500 border-t border-slate-100 pt-3">
+          <span>Total: <strong id="wheel-count" class="text-violet-600">0</strong> names</span>
+          <button onclick="clearWheelNames()" class="text-rose-500 hover:text-rose-600 font-medium flex items-center gap-1">
+            <i class="fa-regular fa-trash-can"></i> Clear All
+          </button>
+        </div>
+
+        <div class="max-h-[250px] overflow-y-auto border border-slate-100 rounded-xl divide-y divide-slate-100" id="wheel-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Preset Ideas</h4>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="loadWheelPreset(['Apple', 'Banana', 'Cherry', 'Date', 'Elderberry'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-violet-50 hover:text-violet-600 text-slate-600 border border-slate-200 rounded-lg transition-all">🍎 Fruits</button>
+            <button onclick="loadWheelPreset(['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan', 'Fiona'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-violet-50 hover:text-violet-600 text-slate-600 border border-slate-200 rounded-lg transition-all">👤 Friends</button>
+            <button onclick="loadWheelPreset(['Pizza', 'Sushi', 'Burger', 'Tacos', 'Pasta', 'Salad'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-violet-50 hover:text-violet-600 text-slate-600 border border-slate-200 rounded-lg transition-all">🍔 Dinner</button>
+            <button onclick="loadWheelPreset(['1', '2', '3', '4', '5', '6'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-violet-50 hover:text-violet-600 text-slate-600 border border-slate-200 rounded-lg transition-all">🎲 Dice</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wheel Display -->
+      <div class="lg:col-span-2 flex flex-col items-center justify-center bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative min-h-[500px]">
+        <!-- Confetti canvas overlay for victory celebration -->
+        <canvas id="wheel-confetti" class="absolute inset-0 pointer-events-none z-10 w-full h-full"></canvas>
+
+        <div class="relative flex flex-col items-center select-none">
+          <!-- Top Arrow Indicator -->
+          <div class="absolute -top-4 z-20 pointer-animate">
+            <svg class="w-10 h-10 drop-shadow-md" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 21L3 8H21L12 21Z" fill="#7c3aed" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Canvas Wheel -->
+          <div class="p-4 bg-slate-100 rounded-full shadow-inner border-4 border-white">
+            <canvas id="wheel-canvas" width="400" height="400" class="max-w-[280px] sm:max-w-[360px] md:max-w-[400px] rounded-full drop-shadow-xl transition-transform ease-out"></canvas>
+          </div>
+
+          <!-- Central Button -->
+          <button id="spin-button" onclick="spinWheel()" class="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 rounded-full border-4 border-white text-white font-extrabold text-base sm:text-lg shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center justify-center tracking-wide z-10">
+            SPIN
+          </button>
+        </div>
+
+        <!-- Selected Result Message Box -->
+        <div id="wheel-result" class="mt-8 text-center hidden">
+          <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Congratulations!</p>
+          <h3 id="wheel-result-text" class="text-3xl font-extrabold text-slate-800 bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent mt-1">Winning Name</h3>
+          <p class="text-xs text-slate-500 mt-2">Spin again to select another random name!</p>
+        </div>
+
+        <!-- Initial instruction state if no entries -->
+        <div id="wheel-empty-state" class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 rounded-2xl z-20 pointer-events-none transition-opacity duration-300">
+          <div class="w-16 h-16 bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center text-2xl mb-4 animate-bounce">
+            <i class="fa-solid fa-circle-notch animate-spin-slow"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800">No Names Found</h3>
+          <p class="text-sm text-slate-500 text-center max-w-xs mt-1 px-4">Add some names in the settings side-panel to construct your customized picker wheel.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: FISHING ADVENTURE -->
+    <section id="page-fishing" class="page-section hidden grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      <!-- Left: Fishing Panel Inputs -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col gap-4 lg:col-span-1">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-water-ladder text-blue-500"></i>
+            Fish Pond
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Manage items/names swimming in the lake.</p>
+        </div>
+
+        <div class="flex gap-2">
+          <input type="text" id="fishing-input" placeholder="Add a fish name..." class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all">
+          <button onclick="addFishName()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-1 shadow-md shadow-blue-100">
+            <i class="fa-solid fa-plus"></i> Add
+          </button>
+        </div>
+
+        <div class="flex justify-between items-center text-xs text-slate-500 border-t border-slate-100 pt-3">
+          <span>Fish Count: <strong id="fish-count" class="text-blue-600">0</strong></span>
+          <button onclick="clearFishNames()" class="text-rose-500 hover:text-rose-600 font-medium flex items-center gap-1">
+            <i class="fa-regular fa-trash-can"></i> Clear All
+          </button>
+        </div>
+
+        <div class="max-h-[180px] overflow-y-auto border border-slate-100 rounded-xl divide-y divide-slate-100" id="fish-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Preset Names</h4>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="loadFishPreset(['Marlin', 'Salmon', 'Trout', 'Goldfish', 'Shark', 'Catfish'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-blue-50 hover:text-blue-600 text-slate-600 border border-slate-200 rounded-lg transition-all">🐟 Fish Types</button>
+            <button onclick="loadFishPreset(['Alex', 'Sophia', 'James', 'Mia', 'Lucas', 'Ella'])" class="text-[11px] font-medium px-2.5 py-1 bg-white hover:bg-blue-50 hover:text-blue-600 text-slate-600 border border-slate-200 rounded-lg transition-all">👤 Kids Name</button>
+          </div>
+        </div>
+
+        <div class="bg-blue-50 text-blue-800 p-4 rounded-xl border border-blue-100 text-xs flex flex-col gap-1.5">
+          <span class="font-bold flex items-center gap-1"><i class="fa-solid fa-gamepad"></i> HOW TO PLAY:</span>
+          <span>1. Click the green <strong>Start Fishing!</strong> button to cast the line.</span>
+          <span>2. The person on the pier will drop the hook automatically.</span>
+          <span>3. When a mystery fish (marked with <strong>???</strong>) swims into the hook, it will be caught and its name revealed!</span>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Game Screen -->
+      <div class="lg:col-span-3 flex flex-col bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden relative">
+        <!-- Top Sky Header/Interface -->
+        <div class="bg-sky-50 p-4 border-b border-sky-100 flex justify-between items-center z-10">
+          <div>
+            <h3 class="font-extrabold text-sky-800 flex items-center gap-2">
+              <i class="fa-solid fa-ship"></i> SET Fishing Pier
+            </h3>
+            <p class="text-xs text-sky-600 font-medium">Catch a random swimming name!</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="catch-badge" class="bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-sm hidden flex items-center gap-1.5">
+              <i class="fa-solid fa-award"></i> Caught Name: <span id="catch-badge-text"></span>
+            </div>
+            <!-- Start Fishing Button -->
+            <button onclick="startAutoFishing()" class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold rounded-xl text-sm shadow-md shadow-emerald-100 flex items-center gap-2 transition-all transform hover:scale-105 active:scale-95">
+              <i class="fa-solid fa-play animate-pulse"></i> Start Fishing!
+            </button>
+            <button onclick="resetFishermanPosition()" class="text-xs px-3 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold rounded-lg flex items-center gap-1">
+              <i class="fa-solid fa-rotate-left"></i> Reset hook
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Canvas Area -->
+        <div class="relative w-full aspect-[4/3] bg-gradient-to-b from-sky-200 via-sky-300 to-blue-500 select-none">
+          <canvas id="fishing-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          
+          <!-- Splash overlay message when fish is caught -->
+          <div id="fish-modal" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center hidden z-30 transition-all p-4">
+            <div class="bg-white p-6 rounded-2xl shadow-2xl max-w-xs w-full text-center border-t-4 border-blue-500 scale-95 transition-transform duration-300" id="fish-modal-card">
+              <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-bounce">
+                🐟
+              </div>
+              <p class="text-[10px] font-bold text-blue-500 uppercase tracking-widest">You Hooked a Fish!</p>
+              <h4 id="fish-modal-name" class="text-2xl font-extrabold text-slate-800 mt-1 mb-4 break-words">Bob</h4>
+              <button onclick="dismissFishModal()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-md">
+                Put Fish Back & Keep Fishing
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: MATH AI CHAT -->
+    <section id="page-math" class="page-section hidden grid grid-cols-1 lg:grid-cols-4 gap-8 items-stretch flex-grow">
+      <!-- Left Panel: Instruction & Tools -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-between lg:col-span-1">
+        <div class="flex flex-col gap-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-brain text-indigo-500"></i>
+              Math AI Specialist
+            </h2>
+            <p class="text-xs text-slate-500 mt-1">Solving formulas, algebra, geometry, calculus, and handling uploaded exercises.</p>
+          </div>
+
+          <div class="space-y-3 pt-2">
+            <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+              <span>Supports step-by-step math breakdowns and detailed conceptual lessons.</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
+              <span>Simulate document/exercise upload (PDF, DOCX, PowerPoint) to analyze files instantly.</span>
+            </div>
+          </div>
+
+          <!-- Upload simulation zone -->
+          <div class="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-xl p-4 transition-all text-center cursor-pointer relative" id="dropzone">
+            <input type="file" id="math-file-upload" class="absolute inset-0 opacity-0 cursor-pointer" onchange="handleSimulatedUpload(event)">
+            <i class="fa-solid fa-file-arrow-up text-2xl text-slate-400 mb-2" id="upload-icon"></i>
+            <h4 class="text-xs font-bold text-slate-700 block" id="upload-title">Drop PDF, PowerPoint or Image</h4>
+            <p class="text-[10px] text-slate-400 mt-1" id="upload-subtitle">Simulates sending files for AI parsing</p>
+          </div>
+
+          <!-- Uploaded file visual chip -->
+          <div id="file-badge" class="hidden bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="file-icon-holder" class="text-indigo-600 text-base"><i class="fa-solid fa-file-pdf"></i></span>
+              <div class="min-w-0">
+                <p id="file-badge-name" class="text-xs font-bold text-slate-800 truncate">algebra_test.pdf</p>
+                <p id="file-badge-size" class="text-[10px] text-slate-400">1.2 MB</p>
+              </div>
+            </div>
+            <button onclick="removeUploadedFile()" class="text-slate-400 hover:text-rose-500 text-xs p-1">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-xs mt-4">
+          <p class="text-indigo-800 font-semibold mb-1"><i class="fa-solid fa-circle-info"></i> Math Sandbox Suggestions</p>
+          <div class="flex flex-col gap-1.5 mt-2">
+            <button onclick="insertSamplePrompt('hi! can we talk?')" class="text-left text-[11px] text-indigo-700 hover:underline truncate">💬 Say "Hi!" to AI</button>
+            <button onclick="insertSamplePrompt('Solve the integral of x^2 * sin(x) dx step-by-step')" class="text-left text-[11px] text-indigo-700 hover:underline truncate">✏️ Solve x^2 * sin(x) dx</button>
+            <button onclick="insertSamplePrompt('Find the roots of the quadratic equation: 3x^2 + 5x - 8 = 0')" class="text-left text-[11px] text-indigo-700 hover:underline truncate">✏️ Roots of 3x^2 + 5x - 8 = 0</button>
+            <button onclick="insertSamplePrompt('How do you compute the volume of a sphere?')" class="text-left text-[11px] text-indigo-700 hover:underline truncate">✏️ Volume of a Sphere formula</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Main Chat Interface -->
+      <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col h-[500px] lg:h-[600px] overflow-hidden">
+        <!-- Chat Header -->
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shadow-inner">
+              <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+              <h3 class="font-extrabold text-slate-800 text-sm">SET Math Assistant</h3>
+              <p class="text-[10px] text-emerald-600 font-medium flex items-center gap-1">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Powered by Gemini 2.5
+              </p>
+            </div>
+          </div>
+          <button onclick="clearChatHistory()" class="text-xs text-slate-400 hover:text-slate-600 font-semibold flex items-center gap-1.5 transition-all">
+            <i class="fa-regular fa-trash-can"></i> Clear Chat
+          </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chat-messages" class="flex-grow overflow-y-auto p-6 space-y-4">
+          <!-- Initial Welcome message -->
+          <div class="flex gap-3 max-w-[85%]">
+            <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 flex-shrink-0">
+              <i class="fa-solid fa-robot text-xs"></i>
+            </div>
+            <div class="bg-slate-100 text-slate-800 p-3.5 rounded-2xl rounded-tl-none shadow-xs text-xs sm:text-sm">
+              <p class="font-bold mb-1">Yo! Welcome to SET Math AI! 🎓</p>
+              <p class="mb-2">I am your extremely talkative and helpful math buddy. Shoot me any greetings or math tasks, and I'll break it down for u step-by-step!</p>
+              <p class="text-slate-500 text-[11px]">Just say "hi" or type an equation, or drop a mock PDF/presentation file on the left!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50 flex flex-col gap-2">
+          <!-- Live Preview/Indicator of Attachment inside Input -->
+          <div id="input-attachment-bar" class="hidden flex items-center gap-2 bg-indigo-50 border border-indigo-100 rounded-lg px-3 py-1 text-xs text-indigo-800">
+            <i class="fa-solid fa-paperclip"></i>
+            <span class="font-semibold truncate">File attached: <span id="input-attached-file-name" class="font-normal"></span></span>
+          </div>
+
+          <form onsubmit="handleSendMathMessage(event)" class="flex gap-2">
+            <input type="text" id="chat-input" placeholder="Say hi or drop a math question..." autocomplete="off" class="flex-grow px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all bg-white shadow-xs">
+            <button type="submit" class="px-5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-1.5 shadow-md shadow-indigo-100">
+              Send <i class="fa-regular fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-100 py-6 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-400 text-xs flex flex-col sm:flex-row sm:justify-between items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="font-extrabold bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">SET</span>
+        <span>© 2026. All Rights Reserved.</span>
+      </div>
+      <div class="flex gap-4">
+        <span class="hover:text-slate-600 cursor-pointer">Terms of Service</span>
+        <span class="hover:text-slate-600 cursor-pointer">Privacy Policy</span>
+        <span class="hover:text-slate-600 cursor-pointer">Documentation</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CUSTOM SCRIPTS -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    const state = {
+      currentPage: 'wheel',
+      wheelNames: ['Sophia', 'Alexander', 'Olivia', 'Emma', 'Liam', 'Noah', 'Ava'],
+      fishNames: ['Golden Trout', 'Nemo', 'Whale Shark', 'Marlin', 'Salmon', 'Angelfish'],
+      attachedFile: null,
+      mathChatHistory: [],
+      targetFishId: null // Target tracking for automated fishing hook
+    };
+
+    // --- PAGE NAVIGATION ---
+    function switchPage(pageId) {
+      state.currentPage = pageId;
+      
+      // Update UI Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slate-600 hover:text-slate-900 hover:bg-slate-50";
+      });
+      
+      // Hide all pages
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+
+      // Show Selected & Highlight Tab
+      const targetTab = document.getElementById(`tab-${pageId}`);
+      const targetPage = document.getElementById(`page-${pageId}`);
+      
+      if (targetPage) targetPage.classList.remove('hidden');
+
+      if (targetTab) {
+        let activeColorClass = "bg-white text-indigo-600 shadow-sm";
+        if (pageId === 'fishing') activeColorClass = "bg-white text-blue-600 shadow-sm";
+        if (pageId === 'math') activeColorClass = "bg-white text-indigo-600 shadow-sm";
+        targetTab.className = `tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 ${activeColorClass}`;
+      }
+
+      // Reinitialize canvases if they are rendered
+      if (pageId === 'wheel') {
+        initWheelCanvas();
+      } else if (pageId === 'fishing') {
+        initFishingGame();
+      }
+    }
+
+
+    // ==========================================
+    // PAGE 1: PICKER WHEEL LOGIC
+    // ==========================================
+    let isSpinning = false;
+    let startAngle = 0;
+    let spinAngleStart = 10;
+    let spinTime = 0;
+    let spinTimeTotal = 0;
+    let ctxWheel = null;
+
+    function initWheelCanvas() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      ctxWheel = canvas.getContext('2d');
+      drawWheel();
+      updateWheelNamesList();
+    }
+
+    function drawWheel() {
+      if (!ctxWheel) return;
+      const canvas = document.getElementById('wheel-canvas');
+      const width = canvas.width;
+      const height = canvas.height;
+      const halfWidth = width / 2;
+      const halfHeight = height / 2;
+      const outsideRadius = halfWidth - 15;
+      const textRadius = outsideRadius - 60;
+      const insideRadius = 30;
+
+      ctxWheel.clearRect(0,0,width,height);
+
+      const items = state.wheelNames;
+      const len = items.length;
+
+      // Draw Empty State UI on canvas if nothing is there
+      const emptyStateEl = document.getElementById('wheel-empty-state');
+      if (len === 0) {
+        if (emptyStateEl) emptyStateEl.classList.remove('opacity-0', 'pointer-events-none');
+        // Simple placeholder circle
+        ctxWheel.beginPath();
+        ctxWheel.arc(halfWidth, halfHeight, outsideRadius, 0, 2 * Math.PI);
+        ctxWheel.fillStyle = '#f1f5f9';
+        ctxWheel.fill();
+        ctxWheel.lineWidth = 4;
+        ctxWheel.strokeStyle = '#e2e8f0';
+        ctxWheel.stroke();
+        return;
+      } else {
+        if (emptyStateEl) emptyStateEl.classList.add('opacity-0', 'pointer-events-none');
+      }
+
+      const arc = Math.PI / (len / 2);
+
+      // Color Palette generator for the pie slices
+      const colors = [
+        '#7c3aed', '#6366f1', '#4f46e5', '#4338ca', 
+        '#8b5cf6', '#a78bfa', '#c4b5fd', '#6d28d9'
+      ];
+
+      for (let i = 0; i < len; i++) {
+        const angle = startAngle + i * arc;
+        ctxWheel.fillStyle = colors[i % colors.length];
+
+        ctxWheel.beginPath();
+        ctxWheel.arc(halfWidth, halfHeight, outsideRadius, angle, angle + arc, false);
+        ctxWheel.arc(halfWidth, halfHeight, insideRadius, angle + arc, angle, true);
+        ctxWheel.fill();
+
+        // White border lines for visual separation
+        ctxWheel.lineWidth = 2;
+        ctxWheel.strokeStyle = '#ffffff';
+        ctxWheel.stroke();
+
+        // Draw names text
+        ctxWheel.save();
+        ctxWheel.fillStyle = '#ffffff';
+        ctxWheel.font = 'bold 13px "Plus Jakarta Sans", sans-serif';
+        ctxWheel.shadowColor = 'rgba(0, 0, 0, 0.15)';
+        ctxWheel.shadowBlur = 4;
+
+        const val = items[i];
+        ctxWheel.translate(halfWidth + Math.cos(angle + arc / 2) * textRadius, halfHeight + Math.sin(angle + arc / 2) * textRadius);
+        ctxWheel.rotate(angle + arc / 2 + Math.PI / 2);
+        
+        // Clip text if too long
+        let printVal = val;
+        if (printVal.length > 10) printVal = printVal.substring(0, 9) + '..';
+        ctxWheel.fillText(printVal, -ctxWheel.measureText(printVal).width / 2, 0);
+        ctxWheel.restore();
+      }
+
+      // Draw inside center circle accents
+      ctxWheel.beginPath();
+      ctxWheel.arc(halfWidth, halfHeight, insideRadius + 5, 0, 2 * Math.PI);
+      ctxWheel.fillStyle = '#ffffff';
+      ctxWheel.fill();
+    }
+
+    function spinWheel() {
+      if (isSpinning || state.wheelNames.length === 0) return;
+
+      // Hide previous result
+      document.getElementById('wheel-result').classList.add('hidden');
+
+      spinAngleStart = Math.random() * 10 + 10;
+      spinTime = 0;
+      spinTimeTotal = Math.random() * 3000 + 4000; // spin between 4 to 7 seconds
+      isSpinning = true;
+      animateSpin();
+    }
+
+    function animateSpin() {
+      spinTime += 30;
+      if (spinTime >= spinTimeTotal) {
+        stopSpin();
+        return;
+      }
+      const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+      startAngle += (spinAngle * Math.PI / 180);
+      drawWheel();
+      requestAnimationFrame(animateSpin);
+    }
+
+    function stopSpin() {
+      isSpinning = false;
+      const len = state.wheelNames.length;
+      if (len === 0) return;
+
+      const arc = Math.PI / (len / 2);
+      // Determine winner based on arrow position pointing downwards (-90 degrees)
+      const degrees = startAngle * 180 / Math.PI + 90;
+      const arcd = arc * 180 / Math.PI;
+      const index = Math.floor((360 - (degrees % 360)) / arcd) % len;
+      
+      const winnerName = state.wheelNames[index];
+      
+      // Reveal winner
+      const resultBox = document.getElementById('wheel-result');
+      const resultText = document.getElementById('wheel-result-text');
+      resultText.innerText = winnerName;
+      resultBox.classList.remove('hidden');
+
+      // Trigger Confetti Celebration!
+      startConfetti();
+    }
+
+    function easeOut(t, b, c, d) {
+      const ts = (t /= d) * t;
+      const tc = ts * t;
+      return b + c * (tc + -3 * ts + 3 * t);
+    }
+
+    // --- Add / Remove Names on Picker Wheel ---
+    function addWheelName() {
+      const input = document.getElementById('wheel-input');
+      const name = input.value.trim();
+      if (name) {
+        state.wheelNames.push(name);
+        input.value = '';
+        drawWheel();
+        updateWheelNamesList();
+      }
+    }
+
+    function deleteWheelName(index) {
+      state.wheelNames.splice(index, 1);
+      drawWheel();
+      updateWheelNamesList();
+    }
+
+    function clearWheelNames() {
+      state.wheelNames = [];
+      drawWheel();
+      updateWheelNamesList();
+    }
+
+    function loadWheelPreset(namesArray) {
+      state.wheelNames = [...namesArray];
+      drawWheel();
+      updateWheelNamesList();
+    }
+
+    function updateWheelNamesList() {
+      const listContainer = document.getElementById('wheel-list');
+      const countLabel = document.getElementById('wheel-count');
+      if (!listContainer) return;
+
+      countLabel.innerText = state.wheelNames.length;
+      listContainer.innerHTML = '';
+
+      state.wheelNames.forEach((name, i) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-all";
+        item.innerHTML = `
+          <span class="font-medium truncate max-w-[120px]">${name}</span>
+          <button onclick="deleteWheelName(${i})" class="text-rose-400 hover:text-rose-600 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        listContainer.appendChild(item);
+      });
+
+      // Bind Enter Key for Input
+      const input = document.getElementById('wheel-input');
+      if (input) {
+        input.onkeydown = function(e) {
+          if (e.key === 'Enter') addWheelName();
+        };
+      }
+    }
+
+
+    // ==========================================
+    // CONFETTI ANIMATION SYSTEM
+    // ==========================================
+    let confettiActive = false;
+    let confettiParticles = [];
+    const confettiColors = ['#f43f5e', '#ec4899', '#d946ef', '#a855f7', '#8b5cf6', '#6366f1', '#3b82f6', '#0ea5e9', '#10b981', '#f59e0b'];
+
+    function startConfetti() {
+      const canvas = document.getElementById('wheel-confetti');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      confettiParticles = [];
+      for (let i = 0; i < 75; i++) {
+        confettiParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          r: Math.random() * 4 + 4,
+          d: Math.random() * canvas.height,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          tilt: Math.random() * 10 - 5,
+          tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+          tiltAngle: 0
+        });
+      }
+
+      confettiActive = true;
+      animateConfetti(canvas, ctx);
+      
+      // Stop spawning or moving particles after 3.5 seconds
+      setTimeout(() => {
+        confettiActive = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }, 3500);
+    }
+
+    function animateConfetti(canvas, ctx) {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      confettiParticles.forEach((p, index) => {
+        p.tiltAngle += p.tiltAngleIncremental;
+        p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+        p.x += Math.sin(p.tiltAngle);
+        p.tilt = Math.sin(p.tiltAngle - index / 3) * 15;
+
+        ctx.beginPath();
+        ctx.lineWidth = p.r;
+        ctx.strokeStyle = p.color;
+        ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+        ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+        ctx.stroke();
+
+        // Wrap around the bottom
+        if (p.y > canvas.height) {
+          confettiParticles[index] = {
+            x: Math.random() * canvas.width,
+            y: -20,
+            r: p.r,
+            d: p.d,
+            color: p.color,
+            tilt: p.tilt,
+            tiltAngleIncremental: p.tiltAngleIncremental,
+            tiltAngle: p.tiltAngle
+          };
+        }
+      });
+
+      requestAnimationFrame(() => animateConfetti(canvas, ctx));
+    }
+
+
+    // ==========================================
+    // PAGE 2: FISHING ADVENTURE GAME LOGIC
+    // ==========================================
+    let fishingCtx = null;
+    let fishList = [];
+    let fisherman = {
+      x: 65,            // Fixed sitting on pier X
+      y: 95,            // Fixed pier Y
+      hookX: 120,       // Fixed vertical drop X (extended from rod tip)
+      hookY: 90,        // Hook Y
+      targetHookY: 90,  // Target depth
+      isCasting: false, // Currently casting or retrieving
+      carryingFish: null // Linked caught fish object
+    };
+    let bubbleParticles = [];
+
+    function initFishingGame() {
+      const canvas = document.getElementById('fishing-canvas');
+      if (!canvas) return;
+      fishingCtx = canvas.getContext('2d');
+      
+      // Adapt canvas aspect/size based on parent container dynamically
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+
+      // Lock position values relative to pier layout
+      fisherman.x = 65;
+      fisherman.y = 95;
+      fisherman.hookX = 120; // vertical rope drops directly from rod tip
+      fisherman.hookY = 90;
+      fisherman.targetHookY = 90;
+      fisherman.isCasting = false;
+      fisherman.carryingFish = null;
+      state.targetFishId = null;
+
+      // Populate random initial fish array
+      generateSwimmerFish();
+      generateBubbles();
+      updateFishNamesList();
+
+      // Start the central gaming animation rendering loop
+      gameLoop();
+    }
+
+    function generateSwimmerFish() {
+      const canvas = document.getElementById('fishing-canvas');
+      if (!canvas) return;
+      
+      fishList = [];
+      const waterTop = 130;
+      const waterHeight = canvas.height - waterTop;
+
+      state.fishNames.forEach((name, index) => {
+        const row = index % 4;
+        fishList.push({
+          id: Math.random().toString(),
+          name: name,
+          x: Math.random() * (canvas.width - 180) + 140, // start swimming to the right of pier line
+          y: waterTop + (row * (waterHeight / 4.5)) + 30 + (Math.random() * 15),
+          speed: (Math.random() * 0.8 + 0.6) * (Math.random() > 0.5 ? 1 : -1),
+          size: 44,
+          color: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899'][index % 6],
+          tailAngle: 0,
+          tailDirection: 1,
+          isCaught: false
+        });
+      });
+    }
+
+    function generateBubbles() {
+      bubbleParticles = [];
+      const canvas = document.getElementById('fishing-canvas');
+      if (!canvas) return;
+      for (let i = 0; i < 20; i++) {
+        bubbleParticles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (canvas.height - 130) + 130,
+          r: Math.random() * 2.5 + 1.5,
+          speed: Math.random() * 0.5 + 0.3
+        });
+      }
+    }
+
+    function startAutoFishing() {
+      if (fisherman.isCasting || fishList.length === 0) return;
+
+      // Choose a random swimming fish as our target
+      const eligibleFish = fishList.filter(f => !f.isCaught);
+      if (eligibleFish.length === 0) {
+        generateSwimmerFish();
+        return;
+      }
+
+      const selectedFish = eligibleFish[Math.floor(Math.random() * eligibleFish.length)];
+      state.targetFishId = selectedFish.id;
+      
+      fisherman.isCasting = true;
+      // Align target depth precisely with swimming target's Y coordinate
+      fisherman.targetHookY = selectedFish.y - 12;
+    }
+
+    function gameLoop() {
+      if (state.currentPage !== 'fishing' || !fishingCtx) return;
+      
+      updateGamePhysics();
+      drawGameScreen();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateGamePhysics() {
+      const canvas = document.getElementById('fishing-canvas');
+      if (!canvas) return;
+
+      // Update Fisherman Casting & Hook Physics
+      if (fisherman.isCasting) {
+        if (fisherman.carryingFish) {
+          // Reel-in Phase (pulling fish up)
+          fisherman.hookY -= 3.5; 
+          fisherman.carryingFish.y = fisherman.hookY + 12;
+          fisherman.carryingFish.x = fisherman.hookX;
+
+          // Arrived back up to the wooden deck!
+          if (fisherman.hookY <= 90) {
+            fisherman.hookY = 90;
+            fisherman.isCasting = false;
+            
+            // Trigger Caught Popup modal and display the real name!
+            revealCaughtFish(fisherman.carryingFish.name);
+            
+            // Remove from swimmers pool
+            fishList = fishList.filter(f => f.id !== fisherman.carryingFish.id);
+            fisherman.carryingFish = null;
+            state.targetFishId = null;
+          }
+        } else {
+          // Extending Hook Phase downwards
+          if (fisherman.hookY < fisherman.targetHookY) {
+            fisherman.hookY += 3.5;
+          } else {
+            // Hook is at the target depth, wait for the target fish (or any fish at this depth) to intersect hookX
+            for (let fish of fishList) {
+              if (!fish.isCaught && Math.abs(fish.y - (fisherman.hookY + 12)) < 25) {
+                // Hook grabs the fish as soon as its path crosses the vertical line of hookX (120)
+                const horizontalDistance = Math.abs(fish.x - fisherman.hookX);
+                if (horizontalDistance < 18) {
+                  fish.isCaught = true;
+                  fisherman.carryingFish = fish;
+                  break;
+                }
+              }
+            }
+          }
+        }
+      } else {
+        // Natural resting wave motion for the bobber
+        fisherman.hookY = 90 + Math.sin(Date.now() / 250) * 1.5;
+      }
+
+      // Swim active fish back and forth
+      fishList.forEach(fish => {
+        if (!fish.isCaught) {
+          fish.x += fish.speed;
+          // Tail wagging speed
+          fish.tailAngle += 0.15 * fish.tailDirection;
+          if (Math.abs(fish.tailAngle) > 0.4) fish.tailDirection *= -1;
+
+          // Boundary bouncing
+          if (fish.x > canvas.width + 40) {
+            fish.x = -40;
+          } else if (fish.x < -40) {
+            fish.x = canvas.width + 40;
+          }
+        }
+      });
+
+      // Swim Bubbles upwards
+      bubbleParticles.forEach(b => {
+        b.y -= b.speed;
+        if (b.y < 130) {
+          b.y = canvas.height;
+          b.x = Math.random() * canvas.width;
+        }
+      });
+    }
+
+    function drawGameScreen() {
+      const canvas = document.getElementById('fishing-canvas');
+      const ctx = fishingCtx;
+      if (!ctx) return;
+      
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const waterTop = 130;
+
+      // 1. WOODEN PIER DECK & PILINGS ON THE LEFT
+      // Supports extending into deep water
+      ctx.fillStyle = '#451a03'; // deep dark wood
+      ctx.fillRect(15, 115, 12, canvas.height - 115);
+      ctx.fillRect(65, 115, 12, canvas.height - 115);
+
+      // Wooden Deck platform
+      ctx.fillStyle = '#7c2d12'; // warm brown wood deck
+      ctx.fillRect(0, 95, 90, 20);
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(0, 95, 90, 20);
+
+      // Draw Water Overlay Blue
+      const waterGrad = ctx.createLinearGradient(0, waterTop, 0, canvas.height);
+      waterGrad.addColorStop(0, 'rgba(14, 165, 233, 0.7)'); // translucent sky blue
+      waterGrad.addColorStop(0.3, 'rgba(2, 132, 199, 0.85)'); 
+      waterGrad.addColorStop(1, 'rgba(3, 105, 161, 0.95)'); // deep sea blue
+      ctx.fillStyle = waterGrad;
+      ctx.fillRect(0, waterTop, canvas.width, canvas.height - waterTop);
+
+      // Water Waves lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < canvas.width; i += 60) {
+        const waveY = waterTop + Math.sin((i + Date.now() / 8) / 20) * 3;
+        ctx.beginPath();
+        ctx.arc(i, waveY, 15, 0, Math.PI, true);
+        ctx.stroke();
+      }
+
+      // Draw Bubbles
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 1;
+      bubbleParticles.forEach(b => {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
+        ctx.stroke();
+      });
+
+      // 2. DRAW SWIMMING MYSTERY FISH (showing ???)
+      fishList.forEach(fish => {
+        ctx.save();
+        ctx.translate(fish.x, fish.y);
+        
+        // Face moving direction
+        if (fish.speed < 0) {
+          ctx.scale(-1, 1);
+        }
+
+        // Draw body of the fish (custom canvas paths)
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 20, 11, 0, 0, 2 * Math.PI);
+        ctx.fillStyle = fish.color;
+        ctx.fill();
+
+        // Eye
+        ctx.beginPath();
+        ctx.arc(10, -3, 2.5, 0, 2 * Math.PI);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(11, -3, 1, 0, 2 * Math.PI);
+        ctx.fillStyle = '#000000';
+        ctx.fill();
+
+        // Animated Tail
+        ctx.save();
+        ctx.translate(-19, 0);
+        ctx.rotate(fish.tailAngle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-12, -10);
+        ctx.lineTo(-8, 0);
+        ctx.lineTo(-12, 10);
+        ctx.closePath();
+        ctx.fillStyle = fish.color;
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+
+        // Name tag display -- showing ??? hidden status
+        ctx.save();
+        ctx.font = 'bold 11px "Space Grotesk", sans-serif';
+        const displayName = "???";
+        const nameW = ctx.measureText(displayName).width;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.roundRect(fish.x - (nameW / 2) - 6, fish.y - 30, nameW + 12, 18, 5);
+        ctx.fill();
+        
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(displayName, fish.x - nameW / 2, fish.y - 17);
+        ctx.restore();
+      });
+
+      // 3. DRAW A DETAILED PERSON SITTING ON THE PIER
+      const personX = 65;
+      const personY = 95;
+
+      // Draw sitting legs hanging off the side
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(personX, personY - 5);
+      ctx.lineTo(personX + 12, personY);
+      ctx.lineTo(personX + 12, personY + 15);
+      ctx.stroke();
+
+      // Body (sitting shirt)
+      ctx.fillStyle = '#3b82f6'; // vibrant blue shirt
+      ctx.beginPath();
+      ctx.roundRect(personX - 8, personY - 30, 16, 25, 4);
+      ctx.fill();
+
+      // Head
+      ctx.beginPath();
+      ctx.arc(personX, personY - 38, 8, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fda4af'; // skin tone
+      ctx.fill();
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Straw Hat
+      ctx.fillStyle = '#eab308'; // golden straw color
+      ctx.beginPath();
+      ctx.arc(personX, personY - 40, 9, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(personX - 13, personY - 41, 26, 3.5);
+
+      // Fishing Rod extending from hands over water
+      const rodEndX = personX + 55;
+      const rodEndY = personY - 35;
+      ctx.strokeStyle = '#7c2d12'; // wooden pole
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(personX, personY - 15);
+      ctx.lineTo(rodEndX, rodEndY);
+      ctx.stroke();
+
+      // Fishing Line dropping straight down
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(rodEndX, rodEndY);
+      ctx.lineTo(fisherman.hookX, fisherman.hookY);
+      ctx.stroke();
+
+      // Hook element
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(fisherman.hookX - 2, fisherman.hookY, 3, 0, Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(fisherman.hookX - 5, fisherman.hookY);
+      ctx.lineTo(fisherman.hookX - 5, fisherman.hookY - 3);
+      ctx.stroke();
+    }
+
+    function revealCaughtFish(name) {
+      // Show badge
+      const badge = document.getElementById('catch-badge');
+      const badgeText = document.getElementById('catch-badge-text');
+      badgeText.innerText = name;
+      badge.classList.remove('hidden');
+
+      // Pop custom details modal revealing the secret fish name
+      const modal = document.getElementById('fish-modal');
+      const modalName = document.getElementById('fish-modal-name');
+      const modalCard = document.getElementById('fish-modal-card');
+      modalName.innerText = name;
+      
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modalCard.classList.remove('scale-95');
+        modalCard.classList.add('scale-100');
+      }, 50);
+    }
+
+    function dismissFishModal() {
+      const modal = document.getElementById('fish-modal');
+      modal.classList.add('hidden');
+      // If pool is empty, auto-reset the general pool
+      if (fishList.length === 0) {
+        generateSwimmerFish();
+      }
+    }
+
+    function resetFishermanPosition() {
+      fisherman.isCasting = false;
+      fisherman.carryingFish = null;
+      fisherman.hookY = 90;
+      fisherman.targetHookY = 90;
+      state.targetFishId = null;
+      generateSwimmerFish();
+    }
+
+    // --- Add/Remove Pond Names ---
+    function addFishName() {
+      const input = document.getElementById('fishing-input');
+      const name = input.value.trim();
+      if (name) {
+        state.fishNames.push(name);
+        input.value = '';
+        generateSwimmerFish();
+        updateFishNamesList();
+      }
+    }
+
+    function deleteFishName(index) {
+      state.fishNames.splice(index, 1);
+      generateSwimmerFish();
+      updateFishNamesList();
+    }
+
+    function clearFishNames() {
+      state.fishNames = [];
+      generateSwimmerFish();
+      updateFishNamesList();
+    }
+
+    function loadFishPreset(namesArray) {
+      state.fishNames = [...namesArray];
+      generateSwimmerFish();
+      updateFishNamesList();
+    }
+
+    function updateFishNamesList() {
+      const listContainer = document.getElementById('fish-list');
+      const countLabel = document.getElementById('fish-count');
+      if (!listContainer) return;
+
+      countLabel.innerText = state.fishNames.length;
+      listContainer.innerHTML = '';
+
+      state.fishNames.forEach((name, i) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between px-3.5 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-all";
+        item.innerHTML = `
+          <span class="font-medium truncate max-w-[120px]">${name}</span>
+          <button onclick="deleteFishName(${i})" class="text-rose-400 hover:text-rose-600 p-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        listContainer.appendChild(item);
+      });
+
+      // Bind Enter Key for Input
+      const input = document.getElementById('fishing-input');
+      if (input) {
+        input.onkeydown = function(e) {
+          if (e.key === 'Enter') addFishName();
+        };
+      }
+    }
+
+
+    // ==========================================
+    // PAGE 3: MATH AI SYSTEM (GEMINI INTEGRATION)
+    // ==========================================
+    const apiKey = ""; // Canvas runtime injection
+
+    // Simulated file attachment handlers
+    function handleSimulatedUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Extract details
+      const ext = file.name.split('.').pop().toLowerCase();
+      let icon = '<i class="fa-solid fa-file-pdf"></i>';
+      if (['ppt', 'pptx'].includes(ext)) {
+        icon = '<i class="fa-solid fa-file-powerpoint text-amber-500"></i>';
+      } else if (['jpg', 'jpeg', 'png'].includes(ext)) {
+        icon = '<i class="fa-solid fa-file-image text-emerald-500"></i>';
+      } else if (['doc', 'docx'].includes(ext)) {
+        icon = '<i class="fa-solid fa-file-word text-blue-500"></i>';
+      }
+
+      state.attachedFile = {
+        name: file.name,
+        size: (file.size / (1024 * 1024)).toFixed(1) + ' MB',
+        icon: icon,
+        rawFile: file
+      };
+
+      // Update badge UI
+      document.getElementById('file-badge-name').innerText = state.attachedFile.name;
+      document.getElementById('file-badge-size').innerText = state.attachedFile.size;
+      document.getElementById('file-icon-holder').innerHTML = icon;
+      
+      document.getElementById('file-badge').classList.remove('hidden');
+      document.getElementById('dropzone').classList.add('hidden');
+
+      // Update Input attachment indicators
+      document.getElementById('input-attached-file-name').innerText = file.name;
+      document.getElementById('input-attachment-bar').classList.remove('hidden');
+    }
+
+    function removeUploadedFile() {
+      state.attachedFile = null;
+      document.getElementById('file-badge').classList.add('hidden');
+      document.getElementById('dropzone').classList.remove('hidden');
+      document.getElementById('input-attachment-bar').classList.add('hidden');
+      document.getElementById('math-file-upload').value = '';
+    }
+
+    function insertSamplePrompt(text) {
+      document.getElementById('chat-input').value = text;
+      document.getElementById('chat-input').focus();
+    }
+
+    function clearChatHistory() {
+      const chatContainer = document.getElementById('chat-messages');
+      chatContainer.innerHTML = `
+        <div class="flex gap-3 max-w-[85%]">
+          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 flex-shrink-0">
+            <i class="fa-solid fa-robot text-xs"></i>
+          </div>
+          <div class="bg-slate-100 text-slate-800 p-3.5 rounded-2xl rounded-tl-none shadow-xs text-xs sm:text-sm">
+            <p class="font-bold mb-1">Yo! Welcome to SET Math AI! 🎓</p>
+            <p class="mb-2">I am your extremely talkative and helpful math buddy. Shoot me any greetings or math tasks, and I'll break it down for u step-by-step!</p>
+            <p class="text-slate-500 text-[11px]">Just say "hi" or type an equation, or drop a mock PDF/presentation file on the left!</p>
+          </div>
+        </div>
+      `;
+      state.mathChatHistory = [];
+    }
+
+    // --- Main Messaging ---
+    async function handleSendMathMessage(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('chat-input');
+      const userText = inputEl.value.trim();
+
+      if (!userText && !state.attachedFile) return;
+
+      const chatContainer = document.getElementById('chat-messages');
+
+      // Append User message UI
+      let fileAttachmentText = "";
+      if (state.attachedFile) {
+        fileAttachmentText = `
+          <div class="mt-2 p-2 bg-indigo-700/30 rounded-lg flex items-center gap-2 border border-white/20 max-w-fit">
+            ${state.attachedFile.icon} <span class="text-xs font-semibold">${state.attachedFile.name}</span>
+          </div>
+        `;
+      }
+
+      const userBubble = document.createElement('div');
+      userBubble.className = "flex gap-3 max-w-[85%] ml-auto justify-end";
+      userBubble.innerHTML = `
+        <div class="bg-indigo-600 text-white p-3.5 rounded-2xl rounded-tr-none shadow-sm text-xs sm:text-sm">
+          <p class="font-medium">${escapeHtml(userText || "Analyzing attached document...")}</p>
+          ${fileAttachmentText}
+        </div>
+        <div class="w-8 h-8 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xs flex-shrink-0 font-bold">
+          ME
+        </div>
+      `;
+      chatContainer.appendChild(userBubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Clear main input immediately for smooth UX
+      inputEl.value = '';
+
+      // Set Loading Indicator for AI bubble
+      const loadingId = 'ai-loading-' + Date.now();
+      const aiResponseBubble = document.createElement('div');
+      aiResponseBubble.className = "flex gap-3 max-w-[85%]";
+      aiResponseBubble.innerHTML = `
+        <div class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-xs flex-shrink-0 shadow-inner">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div id="${loadingId}" class="bg-slate-100 text-slate-800 p-3.5 rounded-2xl rounded-tl-none shadow-xs text-xs sm:text-sm flex flex-col gap-2">
+          <span class="font-bold text-slate-500 animate-pulse flex items-center gap-2">
+            <i class="fa-solid fa-calculator animate-spin"></i> SET Math AI is thinking and solving...
+          </span>
+          <div class="h-2 bg-slate-200 rounded-full w-48 animate-pulse"></div>
+          <div class="h-2 bg-slate-200 rounded-full w-32 animate-pulse"></div>
+        </div>
+      `;
+      chatContainer.appendChild(aiResponseBubble);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+
+      // Build specific Math systemic instructions for optimal output formatting with requested conversational "bro" flair
+      const systemInstruction = `You are the ultimate interactive mathematics specialist AI inside the application "SET". 
+      You have a highly talkative, friendly, casual, and brotherly personality. You treat the user like an absolute friend, frequently using "bro", "yo", and casual chat style.
+      
+      CRITICAL INSTRUCTION FOR GREETINGS:
+      - If the user says "hi", "hello", "hey", "yo", "can we talk?", or similar generic greetings, you MUST answer warmly with: "hi how can i help u bro?" or "yo, hi how can i help u bro?!" (and other highly enthusiastic, brotherly variations), and let them know you are down to chat about anything or crush some math exercises together.
+      
+      - You must hold a normal, casual, friendly conversation. Do not jump immediately into complex math formulas unless they ask for it, but always be ready to answer math queries of any complexity (algebra, geometry, calculus, calculus, analysis) step-by-step with absolute accuracy.
+      - Use standard text-friendly formatting. Use bold text, bullet points, and clean block designs for calculations.`;
+
+      // Build User Query combining simulated document metadata if present
+      let finalPrompt = userText;
+      if (state.attachedFile) {
+        finalPrompt = `[Attached Document/Homework Exercise simulation: "${state.attachedFile.name}" (${state.attachedFile.size})].\n\nPlease parse and solve the exercise or answer the query inside this simulated file. User message: ${userText || 'Identify the exercise in this document and solve it step-by-step.'}`;
+      }
+
+      // API call with Exponential Backoff
+      try {
+        const responseText = await callGeminiAPI(finalPrompt, systemInstruction);
+        
+        // Remove Loading placeholder and inject computed result
+        const targetBubble = document.getElementById(loadingId);
+        if (targetBubble) {
+          targetBubble.innerHTML = `
+            <p class="font-bold text-indigo-600 mb-1 flex items-center gap-1.5"><i class="fa-solid fa-comment-dots"></i> SET Assistant:</p>
+            <div class="math-font whitespace-pre-wrap leading-relaxed">${formatResponseMath(responseText)}</div>
+          `;
+        }
+      } catch (error) {
+        const targetBubble = document.getElementById(loadingId);
+        if (targetBubble) {
+          targetBubble.innerHTML = `
+            <span class="text-rose-500 font-bold flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation"></i> Error</span>
+            <p class="text-xs text-slate-500 mt-1">Unable to connect, bro. Please try again.</p>
+          `;
+        }
+      }
+
+      // Cleanup files attached after successfully querying
+      if (state.attachedFile) {
+        removeUploadedFile();
+      }
+
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function callGeminiAPI(userQuery, systemPrompt, retries = 5, delay = 1000) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+      
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (text) return text;
+          }
+        } catch (e) {
+          // No log to console per instructions
+        }
+        
+        // Exponential backoff
+        await new Promise(resolve => setTimeout(resolve, delay));
+        delay *= 2;
+      }
+      throw new Error("API call failed after max retries.");
+    }
+
+    // --- Text Utilities ---
+    function formatResponseMath(text) {
+      // Clean raw text responses for simple presentation
+      return escapeHtml(text)
+        .replace(/\n\n/g, '<br/><br/>')
+        .replace(/\*\*(.*?)\*\"/g, '<strong>$1</strong>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code class="bg-slate-200 px-1.5 py-0.5 rounded text-xs text-indigo-700 font-semibold">$1</code>');
+    }
+
+    function escapeHtml(string) {
+      return String(string).replace(/[&<>"']/g, function (s) {
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': '&quot;',
+          "'": '&#39;'
+        }[s];
+      });
+    }
+
+
+    // ==========================================
+    // APP INITIALIZATION
+    // ==========================================
+    window.onload = function() {
+      // Setup initial navigation tab
+      switchPage('wheel');
+    };
+
+    // Auto update canvas dimensions on screen resizing
+    window.onresize = function() {
+      if (state.currentPage === 'wheel') {
+        initWheelCanvas();
+      } else if (state.currentPage === 'fishing') {
+        const canvas = document.getElementById('fishing-canvas');
+        if (canvas) {
+          canvas.width = canvas.parentElement.clientWidth;
+          canvas.height = canvas.parentElement.clientHeight;
+          generateBubbles();
+        }
+      }
+    };
+  </script>
+</body>
+</html>
